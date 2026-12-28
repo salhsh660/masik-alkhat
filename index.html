@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ماسك الخط</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ماسك الخط">
+<meta name="theme-color" content="#f0d09a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<style>
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;background:#f0d09a;color:#0c3a3b;font:800 18px/1.5 "SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+main{width:min(320px,calc(100vw - 40px));display:grid;gap:16px;justify-items:center}
+img{width:112px;height:112px;border-radius:26px;box-shadow:0 5px 0 #0c3a3b33}
+p{margin:0}
+form{display:grid;gap:12px;width:100%}form[hidden]{display:none}
+input,button{font:inherit;height:56px;border-radius:16px;border:0;width:100%;box-sizing:border-box;text-align:center}
+input{background:#fff6df;color:#0c3a3b;font-size:22px;letter-spacing:2px}
+button{background:#ea4b2f;color:#fff;font-size:20px;box-shadow:0 5px 0 #a92d17}
+:focus-visible{outline:3px solid #0c3a3b;outline-offset:3px}
+</style>
+</head>
+<body>
+<main><img src="icon-180.png" alt=""><p id="say" role="status">لحظة…</p>
+<form id="ask" hidden><input id="code" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="رمز اللعبة"><button>افتح</button></form></main>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const FILE='game-eed66b22e2.bin',SALT=B('rDvacm8/HOP6SRyz2VRy7w=='),IV=B('mrnpqsYH7+OwfH0k'),N=200000,K='masik-code',dir=location.pathname.replace(/[^/]*$/,'');
+const tidy=s=>{try{s=decodeURIComponent(s||'')}catch(e){}return String(s).toLowerCase().replace(/[^a-z0-9]/g,'')};
+const kept=()=>{try{const v=localStorage.getItem(K);if(v)return v}catch(e){}const m=document.cookie.match(new RegExp('(?:^|; )'+K+'=([a-z0-9]+)'));return m?m[1]:''};
+const keep=c=>{try{localStorage.setItem(K,c)}catch(e){}document.cookie=K+'='+c+';path='+dir+';max-age=34000000;secure;samesite=strict'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+const get=()=>fetch(FILE).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+let file=get();file.catch(()=>{});
+const unlock=async c=>{const d=await file,m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:SALT,iterations:N,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+ try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:IV},k,d))}catch(e){return null}};
+const play=async c=>{if(!c)return false;const h=await unlock(c);if(!h)return false;keep(c);document.open();document.write(h);document.close();return true};
+const ask=t=>{$('say').textContent=t;$('ask').hidden=false;$('code').hidden=false};
+const offline=()=>{$('say').textContent='ما قدرت أوصل للنت. شبك وجرّب مرة ثانية.';$('ask').hidden=false;$('code').hidden=true;$('ask').lastChild.textContent='جرّب';$('ask').onsubmit=e=>{e.preventDefault();location.reload()}};
+$('ask').onsubmit=async e=>{e.preventDefault();$('say').textContent='لحظة…';try{if(!await play(tidy($('code').value)))ask('الرمز غلط، تأكد منه.')}catch(x){offline()}};
+try{if(!await play(tidy(location.hash.slice(1)))&&!await play(kept()))ask('اكتب رمز اللعبة')}catch(x){offline()}
+})();
+</script>
+</body>
+</html>
