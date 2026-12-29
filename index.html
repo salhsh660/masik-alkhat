@@ -14,37 +14,51 @@
 <link rel="icon" type="image/png" href="icon-180.png">
 <style>
 html,body{height:100%}
-body{margin:0;display:grid;place-items:center;background:#f0d09a;color:#0c3a3b;font:800 18px/1.5 "SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+body{margin:0;display:grid;place-items:center;background:#fff;color:#0c3a3b;font:800 18px/1.5 "SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+body.on{background:#f0d09a}
+#no{padding:24px;color:#6b6b6b;font-weight:400;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#no b{display:block;color:#333;font:700 76px/1.2 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 main{width:min(320px,calc(100vw - 40px));display:grid;gap:16px;justify-items:center}
 img{width:112px;height:112px;border-radius:26px;box-shadow:0 5px 0 #0c3a3b33}
-p{margin:0;white-space:pre-line}
-form{display:grid;gap:12px;width:100%}form[hidden]{display:none}
+p{margin:0}
+form{display:grid;gap:12px;width:100%}
 input,button{font:inherit;height:56px;border-radius:16px;border:0;width:100%;box-sizing:border-box;text-align:center}
 input{background:#fff6df;color:#0c3a3b;font-size:22px;letter-spacing:2px}
 button{background:#ea4b2f;color:#fff;font-size:20px;box-shadow:0 5px 0 #a92d17}
 :focus-visible{outline:3px solid #0c3a3b;outline-offset:3px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main><img src="icon-180.png" alt=""><p id="say" role="status">لحظة…</p>
+<div id="no" hidden><b>404</b>الصفحة غير موجودة</div>
+<main id="in" hidden><img src="icon-180.png" alt=""><p id="say" role="status"></p>
 <form id="ask" hidden><input id="code" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="رمز اللعبة"><button>افتح</button></form></main>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const FILE='game-25b485e568.bin',SALT=B('VEP88LDbf/HZPAqMmuuMTA=='),IV=B('FSAXTrf+RTSkDzTY'),N=200000,K='masik-code',dir=location.pathname.replace(/[^/]*$/,'');
+const FILE='game-ced2baff48.bin',SALT=B('kW+mivChE2Ek1DDCt76pbQ=='),IV=B('gxsLfpo8c2yndRfh'),WORD=B('6ywZG8fbOHVORnbXebri5diWArbz'),WIV=B('P/EKkkJ6ZP7SMUQS'),N=200000,K='masik-code',dir=location.pathname.replace(/[^/]*$/,'');
 const tidy=s=>{try{s=decodeURIComponent(s||'')}catch(e){}return String(s).toLowerCase().replace(/[^a-z0-9]/g,'')};
 const kept=()=>{try{const v=localStorage.getItem(K);if(v)return v}catch(e){}const m=document.cookie.match(new RegExp('(?:^|; )'+K+'=([a-z0-9]+)'));return m?m[1]:''};
 const keep=c=>{try{localStorage.setItem(K,c)}catch(e){}document.cookie=K+'='+c+';path='+dir+';max-age=34000000;secure;samesite=strict'};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
-const get=()=>fetch(FILE).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
-let file=get();file.catch(()=>{});
-const unlock=async c=>{const d=await file,m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:SALT,iterations:N,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
- try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:IV},k,d))}catch(e){return null}};
-const play=async c=>{if(!c)return false;const h=await unlock(c);if(!h)return false;keep(c);document.open();document.write(h);document.close();return true};
-const ask=t=>{$('say').textContent=t;$('ask').hidden=false;$('code').hidden=false};
-const offline=()=>{$('say').textContent='ما قدرت أوصل للنت. شبك وجرّب مرة ثانية.';$('ask').hidden=false;$('code').hidden=true;$('ask').lastChild.textContent='جرّب';$('ask').onsubmit=e=>{e.preventDefault();location.reload()}};
-$('ask').onsubmit=async e=>{e.preventDefault();$('say').textContent='لحظة…';try{if(!await play(tidy($('code').value.split('#').pop())))ask('الرمز غلط، تأكد منه.')}catch(x){offline()}};
-try{const a=tidy(location.hash.slice(1)),z=kept();if(!await play(a)&&(a===z||!await play(z)))ask(a||z?'الرابط هذا ما عاد يشتغل.\nعندك رمز جديد؟ اكتبه هنا.':'اكتب رمز اللعبة')}catch(x){offline()}
+const icon=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let link=tidy(location.hash.slice(1)),taps=0;
+const right=async c=>{if(!c)return null;const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:SALT,iterations:N,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+ try{await crypto.subtle.decrypt({name:'AES-GCM',iv:WIV},k,WORD);return k}catch(e){return null}};
+const show=(t,form)=>{document.body.className='on';$('no').hidden=true;$('in').hidden=false;$('say').textContent=t;$('ask').hidden=!form};
+const offline=()=>{show('ما قدرت أوصل للنت. شبك وجرّب مرة ثانية.',1);$('code').hidden=true;$('ask').lastChild.textContent='جرّب';$('ask').onsubmit=e=>{e.preventDefault();location.reload()}};
+const play=async(c,k)=>{show('لحظة…');keep(c);if(link&&link!==c){link=c;history.replaceState(null,'','#'+c)}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ let h;try{const r=await fetch(FILE);if(!r.ok)throw 0;h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:IV},k,await r.arrayBuffer()))}catch(e){return offline()}
+ document.open();document.write(h);document.close()};
+// no right code: a plain 404, and any older copy of the game kept on this phone goes away
+const none=()=>{document.title='404';document.querySelectorAll('link,[name=theme-color],[name^=apple]').forEach(e=>e.remove());$('no').hidden=false;
+ try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+ try{caches.keys().then(k=>k.forEach(n=>{if(n.startsWith('masik-')&&n!=='masik-'+FILE.slice(5,-4))caches.delete(n)})).catch(()=>{})}catch(e){}};
+$('no').onclick=()=>{if(++taps===5)show('اكتب رمز اللعبة',1)};
+$('ask').onsubmit=async e=>{e.preventDefault();const c=tidy($('code').value.split('#').pop());$('say').textContent='لحظة…';const k=await right(c);k?play(c,k):show('الرمز غلط، تأكد منه.',1)};
+addEventListener('hashchange',()=>location.reload());
+// an old link stays dead in any browser; only a Home Screen icon, whose address can't change, may use the code saved in it
+try{let c=link,k=await right(c);if(!k&&(icon||!link)&&kept()!==link){c=kept();k=await right(c)}k?play(c,k):none()}catch(e){none()}
 })();
 </script>
 </body>
