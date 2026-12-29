@@ -17,7 +17,7 @@ html,body{height:100%}
 body{margin:0;display:grid;place-items:center;background:#f0d09a;color:#0c3a3b;font:800 18px/1.5 "SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
 main{width:min(320px,calc(100vw - 40px));display:grid;gap:16px;justify-items:center}
 img{width:112px;height:112px;border-radius:26px;box-shadow:0 5px 0 #0c3a3b33}
-p{margin:0}
+p{margin:0;white-space:pre-line}
 form{display:grid;gap:12px;width:100%}form[hidden]{display:none}
 input,button{font:inherit;height:56px;border-radius:16px;border:0;width:100%;box-sizing:border-box;text-align:center}
 input{background:#fff6df;color:#0c3a3b;font-size:22px;letter-spacing:2px}
@@ -31,7 +31,7 @@ button{background:#ea4b2f;color:#fff;font-size:20px;box-shadow:0 5px 0 #a92d17}
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const FILE='game-8ffa8429c6.bin',SALT=B('p1OSSXO/XObeYuS3guBjIQ=='),IV=B('Mb5mTr2DOaLkrM8y'),N=200000,K='masik-code',dir=location.pathname.replace(/[^/]*$/,'');
+const FILE='game-25b485e568.bin',SALT=B('VEP88LDbf/HZPAqMmuuMTA=='),IV=B('FSAXTrf+RTSkDzTY'),N=200000,K='masik-code',dir=location.pathname.replace(/[^/]*$/,'');
 const tidy=s=>{try{s=decodeURIComponent(s||'')}catch(e){}return String(s).toLowerCase().replace(/[^a-z0-9]/g,'')};
 const kept=()=>{try{const v=localStorage.getItem(K);if(v)return v}catch(e){}const m=document.cookie.match(new RegExp('(?:^|; )'+K+'=([a-z0-9]+)'));return m?m[1]:''};
 const keep=c=>{try{localStorage.setItem(K,c)}catch(e){}document.cookie=K+'='+c+';path='+dir+';max-age=34000000;secure;samesite=strict'};
@@ -43,8 +43,8 @@ const unlock=async c=>{const d=await file,m=await crypto.subtle.importKey('raw',
 const play=async c=>{if(!c)return false;const h=await unlock(c);if(!h)return false;keep(c);document.open();document.write(h);document.close();return true};
 const ask=t=>{$('say').textContent=t;$('ask').hidden=false;$('code').hidden=false};
 const offline=()=>{$('say').textContent='ما قدرت أوصل للنت. شبك وجرّب مرة ثانية.';$('ask').hidden=false;$('code').hidden=true;$('ask').lastChild.textContent='جرّب';$('ask').onsubmit=e=>{e.preventDefault();location.reload()}};
-$('ask').onsubmit=async e=>{e.preventDefault();$('say').textContent='لحظة…';try{if(!await play(tidy($('code').value)))ask('الرمز غلط، تأكد منه.')}catch(x){offline()}};
-try{if(!await play(tidy(location.hash.slice(1)))&&!await play(kept()))ask('اكتب رمز اللعبة')}catch(x){offline()}
+$('ask').onsubmit=async e=>{e.preventDefault();$('say').textContent='لحظة…';try{if(!await play(tidy($('code').value.split('#').pop())))ask('الرمز غلط، تأكد منه.')}catch(x){offline()}};
+try{const a=tidy(location.hash.slice(1)),z=kept();if(!await play(a)&&(a===z||!await play(z)))ask(a||z?'الرابط هذا ما عاد يشتغل.\nعندك رمز جديد؟ اكتبه هنا.':'اكتب رمز اللعبة')}catch(x){offline()}
 })();
 </script>
 </body>
