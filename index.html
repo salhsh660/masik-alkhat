@@ -31,7 +31,7 @@ button{background:#ea4b2f;color:#fff;font-size:20px;box-shadow:0 5px 0 #a92d17}
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const FILE='game-f2304e3b9f.bin',SALT=B('yZZ9JU2OFCx/NCAOyZkCwg=='),IV=B('A21qqgxF8zx6F/qy'),N=200000,K='masik-code',dir=location.pathname.replace(/[^/]*$/,'');
+const FILE='game-f0d7415879.bin',SALT=B('XZ0BWPy/80fRvvk1VoRfIQ=='),IV=B('8KFTfLnMGqxjm8UC'),N=200000,K='masik-code',dir=location.pathname.replace(/[^/]*$/,'');
 const tidy=s=>{try{s=decodeURIComponent(s||'')}catch(e){}return String(s).toLowerCase().replace(/[^a-z0-9]/g,'')};
 const kept=()=>{try{const v=localStorage.getItem(K);if(v)return v}catch(e){}const m=document.cookie.match(new RegExp('(?:^|; )'+K+'=([a-z0-9]+)'));return m?m[1]:''};
 const keep=c=>{try{localStorage.setItem(K,c)}catch(e){}document.cookie=K+'='+c+';path='+dir+';max-age=34000000;secure;samesite=strict'};
